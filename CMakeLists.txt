@@ -73,3 +73,21 @@ make_fat(cxxabi)
 
 install(TARGETS cxxabi DESTINATION libexec/darling/usr/lib)
 
+
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake), built with the GCC cross toolchain: the C++ runtime of the ppc
+# C++ code of the tree (through libc++) and of /usr/lib/libstdc++.6.dylib, as for the other slices.
+if (DARLING_PPC)
+	darling_ppc_library(cxxabi
+		SOURCES ${cxxabi_sources}
+		DEFINITIONS -D_LIBCXXABI_FORGIVING_DYNAMIC_CAST=1
+		COMPILE_OPTIONS -std=gnu++23 -fexceptions -frtti "-I${CMAKE_CURRENT_SOURCE_DIR}/../libcxx/src"
+		INSTALL_NAME /usr/lib/libc++abi.dylib
+		OUTPUT_NAME libc++abi.dylib
+		LIBRARIES system launch system_notify system_asl system_dnssd system_kernel system_c system_malloc
+			system_pthread platform system_dyld compiler_rt macho keymgr unwind system_m system_blocks system_info
+			system_coreservices
+		STATIC_LIBGCC
+		# the unwinder (_Unwind_*, libunwind) is hidden from a link for Mac OS X 10.5, which had it in libgcc_s
+		ALLOW_UNDEFINED)
+	darling_ppc_merge(cxxabi cxxabi)
+endif ()
