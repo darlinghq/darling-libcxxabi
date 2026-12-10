@@ -17,6 +17,15 @@ add_definitions(-D__DARWIN_NON_CANCELABLE=1
 	-D_LIBCPP_BUILDING_LIBRARY=1
 )
 
+# The aligned allocation operators (operator new/delete taking std::align_val_t,
+# among them the sized aligned delete that macOS programs link against) are C++17
+# interfaces: libc++ compiles them out unless __cpp_aligned_new says the language
+# has them. This translation unit is therefore built as C++17 with aligned
+# allocation enabled, while the rest of the library stays on C++11 (its fallback
+# allocator takes the plain malloc path, the way it does today).
+set_source_files_properties(src/stdlib_new_delete.cpp PROPERTIES
+	COMPILE_FLAGS "-std=c++17 -U_LIBCPP_HAS_NO_LIBRARY_ALIGNED_ALLOCATION")
+
 set(cxxabi_sources
 	src/abort_message.cpp
 	src/cxa_aux_runtime.cpp
