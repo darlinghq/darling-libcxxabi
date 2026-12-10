@@ -5,6 +5,9 @@
 #
 #   aligned-new-delete.sh <path-to-libc++abi.dylib>
 #
+# The nothrow-less new and new[] live in the __lcxx_override section, which nm
+# lists as S; the rest are in __text (T).
+#
 # Exits non-zero when any of the operators is missing. The sized aligned delete
 # (__ZdlPvmSt11align_val_t) is the one Xcode's CarbonCore asks for.
 set -u
@@ -14,7 +17,7 @@ NM=${NM:-llvm-nm}
 
 fails=0
 check() {
-	if "$NM" "$LIB" 2>/dev/null | grep -q "T $1\$"; then
+	if "$NM" "$LIB" 2>/dev/null | grep -qE "[TS] $1\$"; then
 		echo "ok   $1"
 	else
 		echo "FAIL $1"
